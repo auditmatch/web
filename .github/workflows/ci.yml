@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: It still understands the main tool
+        run: |
+          git clone --depth 1 https://github.com/auditmatch/auditmatch /tmp/main
+          code=0
+          (cd /tmp/main && go run ./cmd/auditmatch check --sample --json) > /tmp/results.json || code=$?
+          test "$code" -le 2
+          diff /tmp/results.json sample/results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
