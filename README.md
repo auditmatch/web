@@ -2,9 +2,13 @@
 
 **A website where anyone can paste a Stellar contract address and see whether the audited code is still the code that runs.**
 
-![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/auditmatch/web/actions/workflows/ci.yml/badge.svg)](https://github.com/auditmatch/web/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 > **Status:** the pages work with saved results. The site is not published anywhere yet. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
+
+![The first page of the site, with invented sample results](docs/screenshot.png)
+
+*The first page, built from invented sample results.*
 
 ## Why this exists
 
@@ -88,6 +92,15 @@ public/          styles and one small script
 sample/          invented results, the same as the main tool's own sample
 test/            rules for every page, and rules for what this site may say
 ```
+
+## Tests
+
+```bash
+npm run check
+npm test
+```
+
+The tests build every page and check it: values are escaped, links work, and the site never says more than the main tool does. GitHub also checks that the sample here equals the sample of the main tool.
 
 ## Roadmap
 
