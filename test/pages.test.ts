@@ -34,3 +34,43 @@ test("an address that is not an address stops the build", () => {
   bad[0].record.contract_id = "../../index";
   assert.throws(() => render(JSON.stringify(bad), context), /not a contract address/);
 });
+
+const source = {
+  repository: "https://github.com/example/exchange",
+  commit: "ab".repeat(20),
+  path: "contracts/pool",
+  recipe: "exchange.json",
+};
+const withSource = (change: object = {}) => {
+  const results = structuredClone(sample);
+  results.find((f: any) => f.result === "unknown").sources = [{ ...source, ...change }];
+  return JSON.stringify(results);
+};
+
+test("a proven source is shown and does not change the result", () => {
+  const files = render(withSource(), context);
+  const id = sample.find((f: any) => f.result === "unknown").record.contract_id;
+  const shown = files.get(`contract/${id}.html`)!;
+  assert.ok(shown.includes(`href="https://github.com/example/exchange/tree/${source.commit}/contracts/pool"`));
+  assert.ok(shown.includes('href="https://github.com/auditmatch/audit-links/blob/main/rebuilds/exchange.json"'));
+  assert.match(shown, /This is not an audit/);
+  assert.match(shown, /neither good nor bad news/);
+  assert.equal(files.get("index.html")!.match(/Public source code: known/g)?.length, 1);
+  for (const text of files.values()) assert.doesNotMatch(text, /\b(verified|trusted|hacked|unsafe)\b/i);
+});
+
+test("a contract without a proven source says nothing about it", () => {
+  for (const [path, text] of site) if (path !== "method.html") assert.doesNotMatch(text, /source code/i, path);
+});
+
+test("a source that is not a plain link stops the build", () => {
+  for (const bad of [
+    { repository: "https://github.com.example.org/a/b" },
+    { repository: "javascript:alert(1)" },
+    { repository: 'https://github.com/a/b"><script>' },
+    { commit: "main" },
+    { path: "../../other" },
+    { path: "contracts?x=1" },
+    { recipe: "../../../other.json" },
+  ]) assert.throws(() => render(withSource(bad), context), /not usable/, JSON.stringify(bad));
+});
