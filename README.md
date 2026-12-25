@@ -33,7 +33,7 @@ You also need [Go](https://go.dev/dl/) 1.25 or newer. Start in the folder above 
 ```bash
 git clone https://github.com/auditmatch/auditmatch
 git clone https://github.com/auditmatch/audit-links
-(cd auditmatch && go run ./cmd/auditmatch check --json ../audit-links/records/mainnet/*.json) > results.json
+(cd auditmatch && go run ./cmd/auditmatch check --json --rebuilds ../audit-links/rebuilds ../audit-links/records/mainnet/*.json) > results.json
 cd auditmatch-web
 npm run build -- --results ../results.json --checked-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
@@ -77,6 +77,7 @@ flowchart LR
 | Works | Not yet |
 |---|---|
 | Contract list with search, contract pages and an explanation of the results | More records with a proven hash |
+| The public source code of a contract, where a [rebuild](https://github.com/auditmatch/audit-links/tree/main/rebuilds) proves it | Rebuilds of more contracts |
 | Pages that work without JavaScript, with a keyboard, on a phone, and in light and dark | A test with a real screen reader |
 | A warning when the results are more than a few days old | An automatic accessibility check |
 | Text from results is always escaped, and no script from another site can run | More languages |
