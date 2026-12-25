@@ -5,6 +5,14 @@ import { type Page, badge } from "./layout.ts";
 const RESULTS = ["same code", "changed since audit", "unknown"] as const;
 type Result = (typeof RESULTS)[number];
 
+/** Public code that the running code was compiled from, proven by a rebuild. */
+interface Source {
+  repository: string;
+  commit: string;
+  path: string;
+  recipe: string;
+}
+
 interface Finding {
   project: string;
   auditor: string;
@@ -19,6 +27,7 @@ interface Finding {
   liveHash: string;
   managedBy: string;
   reason: string;
+  sources: Source[];
 }
 
 /** Reads the output of "auditmatch check --json". */
@@ -43,8 +52,26 @@ export function read(json: unknown): Finding[] {
       liveHash: optional(from, "live_wasm_hash"),
       managedBy: optional(from, "code_managed_by"),
       reason: text(from, "reason"),
+      // Older versions of the main tool do not know this field.
+      sources: from.sources === undefined ? [] : list(from.sources, "sources").map(source),
     };
   });
+}
+
+/** These parts become a link, so only plain ones are accepted. */
+function source(item: unknown): Source {
+  const from = object(item, "a source");
+  const part = (key: string, shape: RegExp): string => {
+    const value = text(from, key);
+    if (!shape.test(value)) throw new Error(`${key} of a source is not usable: ${JSON.stringify(value)}`);
+    return value;
+  };
+  return {
+    repository: part("repository", /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/),
+    commit: part("commit", /^[0-9a-f]{40}$/),
+    path: part("path", /^[A-Za-z0-9_-][A-Za-z0-9._-]*(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/),
+    recipe: part("recipe", /^[A-Za-z0-9_-][A-Za-z0-9._-]*\.json$/),
+  };
 }
 
 /** The words that a visitor reads. They must never say more than auditmatch does. */
@@ -93,7 +120,8 @@ function index(contracts: Map<string, Finding[]>): Html {
 ${[...contracts].map(([id, audits]) => html`<li data-words="${audits[0]!.project} ${id}">
 <h3><a href="contract/${id}.html">${audits[0]!.project}</a></h3>
 ${audits.map((f) => html`<p>${answer(f.result)} <span class="soft">– ${f.auditor}, ${f.reportDate}</span></p>
-`)}<p class="soft"><code>${id}</code> (${f0(audits).network})</p>
+`)}${f0(audits).sources.length > 0 && html`<p>Public source code: known</p>
+`}<p class="soft"><code>${id}</code> (${f0(audits).network})</p>
 </li>
 `)}</ul>`;
 }
@@ -101,7 +129,7 @@ ${audits.map((f) => html`<p>${answer(f.result)} <span class="soft">– ${f.audit
 const f0 = (audits: Finding[]): Finding => audits[0]!;
 
 function contract(id: string, audits: Finding[]): Html {
-  const { network, liveHash, managedBy } = f0(audits);
+  const { network, liveHash, managedBy, sources } = f0(audits);
   return html`${audits.map((f) => html`<h2>Audit by ${f.auditor}, ${f.reportDate}</h2>
 <p class="answer">${answer(f.result)}</p>
 <p>${WORDS[f.result].meaning}</p>
@@ -117,13 +145,23 @@ function contract(id: string, audits: Finding[]): Html {
 <dt>Network</dt><dd>${network}</dd>
 <dt>Running code</dt><dd>${liveHash === "" ? "could not be read" : html`<code>${liveHash}</code>`}</dd>
 ${managedBy !== "" && html`<dt>Who can change it</dt><dd>Another contract can replace this code: <code>${managedBy}</code></dd>
-`}</dl>`;
+`}</dl>${sources.length > 0 && html`
+<h2>The source code of this contract</h2>
+<p>The running code was compiled from public source code. We compiled that source again and got exactly the same code. Anybody can read it and repeat the test.</p>
+${sources.map((s) => html`<dl>
+<dt>Source code</dt><dd>${link(`${s.repository}/tree/${s.commit}/${s.path}`, `${s.repository.slice("https://github.com/".length)}, ${s.path}`)}</dd>
+<dt>Version</dt><dd><code>${s.commit}</code></dd>
+<dt>Proof</dt><dd>${link(`https://github.com/auditmatch/audit-links/blob/main/rebuilds/${s.recipe}`, "How to repeat the test")}</dd>
+</dl>
+`)}<p><strong>This is not an audit.</strong> It shows which code runs, and not whether anybody reviewed it.</p>`}`;
 }
 
 function method(): Html {
   return html`<p>Every version of a contract has a fingerprint, called a hash. If one character of the code changes, the hash changes. We compare the hash of the audited code with the hash of the code running now.</p>
 ${RESULTS.map((r) => html`<h2>${answer(r)}</h2>
 <p>${WORDS[r].meaning}</p>
-`)}<h2>What we do not check</h2>
+`)}<h2>When the source code is known</h2>
+<p>For some contracts we also know the public source code. We compiled it again, and the result was exactly the running code. This does not change the result above, because a known source is not an audit.</p>
+<h2>What we do not check</h2>
 <p>We do not read the code, judge the audit, or know whether the problems in a report were fixed. A contract may also depend on other contracts that nobody audited.</p>`;
 }
