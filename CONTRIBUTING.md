@@ -4,7 +4,18 @@ Thank you for helping. You should be able to go from this page to a useful first
 
 ## Set up
 
-There is nothing to run yet. Work here starts when the main tool can print its results as JSON. To help sooner, look at [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
+You need Node.js 22.18 or newer.
+
+```bash
+npm ci          # only for the type check
+npm run check   # types
+npm test        # tests
+npm run build   # then open dist/index.html
+```
+
+`sample/results.json` is what the main tool prints with `--sample --json`. GitHub checks that both are still equal, so change the main tool first.
+
+If you change how a page looks, add a picture for a phone and for a computer to the pull request.
 
 ## Pick an issue
 

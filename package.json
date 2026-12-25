@@ -1,0 +1,19 @@
+{
+  "name": "auditmatch-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shows whether a Stellar contract still runs the code that was audited",
+  "license": "Apache-2.0",
+  "repository": "github:auditmatch/web",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test",
+    "build": "node src/build.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
