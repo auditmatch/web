@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/auditmatch/web/actions/workflows/ci.yml/badge.svg)](https://github.com/auditmatch/web/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** the pages work with saved results. The site is not published anywhere yet. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
+> **Status:** the site is online at **[auditmatch.github.io/web](https://auditmatch.github.io/web/)** with real results, renewed every day. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
 
 ![The first page of the site, with invented sample results](docs/screenshot.png)
 
@@ -24,7 +24,7 @@ cd auditmatch-web
 npm run build
 ```
 
-Open `dist/index.html` in a browser. The results are invented, and every page says so.
+Open `dist/index.html` in a browser. Here the results are invented, and every page says so.
 
 ### With real results
 
@@ -37,6 +37,8 @@ git clone https://github.com/auditmatch/audit-links
 cd auditmatch-web
 npm run build -- --results ../results.json --checked-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
+
+[publish.yml](.github/workflows/publish.yml) does this every day and puts the result online. If anything fails, the old site stays, and its pages say how old they are.
 
 ## The pages
 
@@ -74,7 +76,7 @@ flowchart LR
 
 | Works | Not yet |
 |---|---|
-| Contract list with search, contract pages and an explanation of the results | A published site |
+| Contract list with search, contract pages and an explanation of the results | More records with a proven hash |
 | Pages that work without JavaScript, with a keyboard, on a phone, and in light and dark | A test with a real screen reader |
 | A warning when the results are more than a few days old | An automatic accessibility check |
 | Text from results is always escaped, and no script from another site can run | More languages |
@@ -107,7 +109,7 @@ The tests build every page and check it: values are escaped, links work, and the
 | Stage | Work |
 |---|---|
 | 1 (done) | Contract pages and a list with search, from saved results |
-| 2 | Publish the real results every week |
+| 2 (done) | Publish the real results every day |
 | 3 | Copies page and label |
 | 4 | More languages |
 
