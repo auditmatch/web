@@ -42,7 +42,7 @@ jobs:
           # 1 and 2 are findings such as "changed" or "unknown". They belong on
           # the site and are not failures. An empty result is one.
           code=0
-          (cd "$RUNNER_TEMP/auditmatch" && go run ./cmd/auditmatch check --json "$RUNNER_TEMP"/audit-links/records/mainnet/*.json) > "$RUNNER_TEMP/results.json" || code=$?
+          (cd "$RUNNER_TEMP/auditmatch" && go run ./cmd/auditmatch check --json --rebuilds "$RUNNER_TEMP/audit-links/rebuilds" "$RUNNER_TEMP"/audit-links/records/mainnet/*.json) > "$RUNNER_TEMP/results.json" || code=$?
           test "$code" -le 2
           jq -e 'length > 0' "$RUNNER_TEMP/results.json" > /dev/null
       - run: npm run build -- --results "$RUNNER_TEMP/results.json" --checked-at "$(cat "$RUNNER_TEMP/time")"
