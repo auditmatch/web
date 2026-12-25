@@ -43,7 +43,10 @@ test("text from results cannot become part of the page", () => {
     typeof value === "string" && ["reason", "evidence", "auditor", "found", "expected"].includes(key) ? attack : key === "reasons" || key === "old" || key === "new" ? value && [attack] : value,
   );
   assert.notEqual(poisoned, JSON.stringify(JSON.parse(sample)));
-  for (const [path, page] of render(poisoned, context)) assert.doesNotMatch(page, /<script>/, path);
+  // The pages have a script of their own. Bad text must not add another one.
+  const scripts = (page = "") => page.match(/<script/gi)?.length ?? 0;
+  const normal = new Map(render(sample, context));
+  for (const [path, page] of render(poisoned, context)) assert.equal(scripts(page), scripts(normal.get(path)), path);
 });
 
 test("html escapes values, and link refuses anything but https", () => {
