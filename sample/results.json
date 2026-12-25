@@ -1,0 +1,67 @@
+[
+  {
+    "record": {
+      "project": "Example Lending",
+      "auditor": "Example Security",
+      "report_url": "https://example.org/audit.pdf",
+      "report_date": "2026-05-01",
+      "network": "testnet",
+      "contract_id": "CCNAJD6DVLY3R7Q652ATBGDBNGVRYMQCUZH6ICBX2CUQH5YE2VAOLIFX",
+      "audited_wasm_hash": "780bbc9d76c8dc170fd0f43d0400ee74ee654dae78bc25a3806b72aef65fbcb3",
+      "evidence": "Invented for this sample",
+      "confidence": "stated in report"
+    },
+    "result": "same code",
+    "live_wasm_hash": "780bbc9d76c8dc170fd0f43d0400ee74ee654dae78bc25a3806b72aef65fbcb3",
+    "reason": "the running code is the audited code"
+  },
+  {
+    "record": {
+      "project": "Example Exchange",
+      "auditor": "Example Security",
+      "report_url": "https://example.org/audit.pdf",
+      "report_date": "2026-05-01",
+      "network": "testnet",
+      "contract_id": "CBV4GFWP2EEDEQF2GRO37VSUCFJCHULERWZ7UCEQFMLBEMRO2UZBRLH5",
+      "audited_wasm_hash": "1bed931781c2e9e229f0b42a86a0d39c3d4dbcd3d172aaa873f49d7090dc524b",
+      "evidence": "Invented for this sample",
+      "confidence": "stated in report"
+    },
+    "result": "changed since audit",
+    "live_wasm_hash": "5d856e0c00fc24504418cf4e864c8bd9f282cf105674195dbde4ea1b29d25ce5",
+    "reason": "the running code is not the audited code, so the audit does not cover it"
+  },
+  {
+    "record": {
+      "project": "Example Bridge",
+      "auditor": "Example Security",
+      "report_url": "https://example.org/audit.pdf",
+      "report_date": "2026-05-01",
+      "network": "testnet",
+      "contract_id": "CCZWQRKA32KXZ3K37BNMELTK3LNR2RENVNFDTV25P7EEMB4EKPHAAKPY",
+      "audited_wasm_hash": "",
+      "evidence": "The report does not name a hash",
+      "confidence": ""
+    },
+    "result": "unknown",
+    "live_wasm_hash": "dac13cd91e172e17593869a1e90f1defbe41438292fc04e1fbd78a6a44b84b2b",
+    "reason": "nobody has recorded which code was audited"
+  },
+  {
+    "record": {
+      "project": "Example Vault",
+      "auditor": "Example Security",
+      "report_url": "https://example.org/audit.pdf",
+      "report_date": "2026-05-01",
+      "network": "testnet",
+      "contract_id": "CANEHYHJT7JWOPCIDNNOLECKHUCOBVPXZMPDOOO6M6F4EK3WE4ZGXMHN",
+      "audited_wasm_hash": "6a863dd269f32ad5508f71e615c4c700e16f4289d8b35f4f473688b552a82894",
+      "evidence": "Invented for this sample",
+      "confidence": "stated in report"
+    },
+    "result": "same code",
+    "live_wasm_hash": "6a863dd269f32ad5508f71e615c4c700e16f4289d8b35f4f473688b552a82894",
+    "code_managed_by": "CDDDA5VOSEV55FIQCGYMV6JWOGMB55CPXRTNFBR7J4XLETYFYLX7N7QP",
+    "reason": "the running code is the audited code"
+  }
+]
