@@ -20,12 +20,27 @@
   var items = Array.from(document.querySelectorAll("[data-words]"));
   box.hidden = false;
   input.addEventListener("input", function () {
-    var words = input.value.trim().toLowerCase();
+    var typed = input.value.trim();
+    var words = typed.toLowerCase();
     var shown = 0;
     items.forEach(function (item) {
       item.hidden = !item.dataset.words.toLowerCase().includes(words);
       if (!item.hidden) shown++;
     });
-    status.textContent = words === "" ? "" : shown === 0 ? box.dataset.search : shown + " found";
+    // An address is C and 55 more characters from A to Z and 2 to 7. Text that
+    // looks like one but is short, long or has a wrong character is probably
+    // mistyped, which is not the same as a contract that is not on the list.
+    // A name such as Comet has small letters, so it does not look like one.
+    // The checksum is not checked here.
+    var address = /^C[A-Z2-7]{55}$/.test(typed);
+    var mistyped = !address && (/^C[A-Z0-9]+$/.test(typed) || /^C[A-Za-z0-9]{55}$/.test(typed));
+    status.textContent =
+      words === ""
+        ? ""
+        : shown > 0
+          ? shown + " found"
+          : mistyped
+            ? "That address looks incomplete or mistyped. A contract address has 56 characters. Check it and try again."
+            : box.dataset.search;
   });
 })();
